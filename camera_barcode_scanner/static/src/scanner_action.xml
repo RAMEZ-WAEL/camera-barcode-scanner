@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="camera_barcode_scanner.Scanner">
+        <div class="cbs_container">
+
+            <div class="cbs_header">
+                <h2 class="cbs_title">Scan a product</h2>
+                <p class="cbs_subtitle">Point the camera at a barcode, or type it below.</p>
+            </div>
+
+            <div t-if="state.insecure" class="alert alert-warning cbs_block" role="alert">
+                <strong>Camera is off.</strong>
+                The camera only turns on over a secure (https://) address.
+                You can still search by typing a barcode below.
+            </div>
+
+            <div t-if="state.error" class="alert alert-danger cbs_block" role="alert">
+                <t t-esc="state.error"/>
+            </div>
+
+            <div t-if="!state.insecure" class="cbs_reader_wrapper cbs_block">
+                <div id="cbs-reader"/>
+            </div>
+
+            <div class="cbs_manual cbs_block input-group input-group-lg">
+                <input type="text" class="form-control" placeholder="Enter barcode"
+                       t-model="state.manualCode" t-on-keydown="onManualKeydown"/>
+                <button class="btn btn-secondary" t-on-click="searchManual">Search</button>
+            </div>
+
+            <!-- ================= PRODUCT FOUND ================= -->
+            <div t-if="state.product" class="cbs_card cbs_block">
+                <div class="cbs_product_head">
+                    <img class="cbs_product_img" t-att-src="state.product.image_url" alt=""/>
+                    <div class="cbs_product_main">
+                        <div class="cbs_product_name" t-esc="state.product.name"/>
+                        <div class="cbs_product_meta">
+                            <span t-if="state.product.default_code" class="badge text-bg-light me-1">
+                                <t t-esc="state.product.default_code"/>
+                            </span>
+                            <span class="cbs_barcode" t-esc="state.product.barcode"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cbs_onhand">
+                    <span class="cbs_onhand_num" t-esc="state.product.qty_available"/>
+                    <span class="cbs_onhand_lbl"><t t-esc="state.product.uom"/> on hand</span>
+                </div>
+
+                <div t-if="state.product.locations.length" class="cbs_locations">
+                    <t t-foreach="state.product.locations" t-as="loc" t-key="loc.location">
+                        <div class="cbs_loc_row">
+                            <span class="cbs_loc_name" t-esc="loc.location"/>
+                            <span class="cbs_loc_qty" t-esc="loc.quantity"/>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- Action buttons -->
+                <div t-if="!state.panel" class="cbs_actions">
+                    <button class="btn btn-lg btn-primary" t-on-click="() => this.openPanel('deliver')">Deliver</button>
+                    <button class="btn btn-lg btn-success" t-on-click="() => this.openPanel('receive')">Receive</button>
+                    <button class="btn btn-lg btn-outline-secondary" t-on-click="openProduct">Open product</button>
+                    <button class="btn btn-lg btn-light" t-on-click="scanAgain">Scan next</button>
+                </div>
+
+                <!-- Deliver panel -->
+                <div t-if="state.panel === 'deliver'" class="cbs_panel">
+                    <h5 class="cbs_panel_title">Deliver</h5>
+                    <label class="cbs_label">Quantity</label>
+                    <div class="cbs_stepper">
+                        <button class="btn btn-outline-secondary" t-on-click="() => this.stepQty(-1)">−</button>
+                        <input type="number" min="0" step="1" class="form-control form-control-lg text-center" t-model="state.qty"/>
+                        <button class="btn btn-outline-secondary" t-on-click="() => this.stepQty(1)">+</button>
+                    </div>
+
+                    <label class="cbs_label">Who is taking it?</label>
+                    <div class="cbs_autocomplete">
+                        <input type="text" class="form-control form-control-lg" placeholder="Type a name…"
+                               autocomplete="off"
+                               t-model="state.recipient" t-on-input="onRecipientInput"/>
+                        <div t-if="state.recipientResults.length" class="cbs_ac_list">
+                            <t t-foreach="state.recipientResults" t-as="p" t-key="p.id">
+                                <button class="cbs_ac_item" t-on-click="() => this.pickRecipient(p)">
+                                    <span class="cbs_ac_name" t-esc="p.name"/>
+                                    <span t-if="p.email" class="cbs_ac_email" t-esc="p.email"/>
+                                    <span t-else="" class="cbs_ac_noemail">no email</span>
+                                </button>
+                            </t>
+                        </div>
+                    </div>
+                    <small t-if="state.recipientEmail" class="cbs_hint">
+                        ✉ A confirmation email will be sent to <strong t-esc="state.recipientEmail"/>
+                    </small>
+
+                    <label class="cbs_label">Note</label>
+                    <input type="text" class="form-control" placeholder="Optional note" t-model="state.note"/>
+
+                    <div class="cbs_panel_actions">
+                        <button class="btn btn-lg btn-light" t-on-click="closePanel" t-att-disabled="state.busy">Cancel</button>
+                        <button class="btn btn-lg btn-primary" t-on-click="confirmDeliver" t-att-disabled="state.busy">
+                            <t t-if="state.busy">Working…</t>
+                            <t t-else="">Confirm delivery</t>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Receive panel -->
+                <div t-if="state.panel === 'receive'" class="cbs_panel">
+                    <h5 class="cbs_panel_title">Receive</h5>
+                    <label class="cbs_label">Quantity</label>
+                    <div class="cbs_stepper">
+                        <button class="btn btn-outline-secondary" t-on-click="() => this.stepQty(-1)">−</button>
+                        <input type="number" min="0" step="1" class="form-control form-control-lg text-center" t-model="state.qty"/>
+                        <button class="btn btn-outline-secondary" t-on-click="() => this.stepQty(1)">+</button>
+                    </div>
+
+                    <label class="cbs_label">Receive into which location?</label>
+                    <select class="form-select form-select-lg" t-model="state.locationId">
+                        <t t-foreach="state.locations" t-as="loc" t-key="loc.id">
+                            <option t-att-value="loc.id" t-esc="loc.name"/>
+                        </t>
+                    </select>
+
+                    <label class="cbs_label">Note</label>
+                    <input type="text" class="form-control" placeholder="Optional note" t-model="state.note"/>
+
+                    <div class="cbs_panel_actions">
+                        <button class="btn btn-lg btn-light" t-on-click="closePanel" t-att-disabled="state.busy">Cancel</button>
+                        <button class="btn btn-lg btn-success" t-on-click="confirmReceive" t-att-disabled="state.busy">
+                            <t t-if="state.busy">Working…</t>
+                            <t t-else="">Confirm receipt</t>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= NOT FOUND ================= -->
+            <div t-if="state.notFound" class="cbs_card cbs_block">
+                <div t-if="state.panel !== 'assign'">
+                    <p class="cbs_notfound">No product has the barcode <strong t-esc="state.lastCode"/>.</p>
+                    <div class="cbs_actions">
+                        <button class="btn btn-lg btn-primary" t-on-click="openAssign">Assign to a product</button>
+                        <button class="btn btn-lg btn-light" t-on-click="scanAgain">Scan next</button>
+                    </div>
+                </div>
+
+                <div t-if="state.panel === 'assign'" class="cbs_panel">
+                    <h5 class="cbs_panel_title">Give <span t-esc="state.lastCode"/> to:</h5>
+                    <input type="text" class="form-control form-control-lg" placeholder="Search product by name or reference"
+                           autocomplete="off"
+                           t-model="state.assignQuery" t-on-input="onAssignInput"/>
+                    <div class="cbs_assign_results">
+                        <t t-foreach="state.assignResults" t-as="p" t-key="p.id">
+                            <button class="cbs_assign_row" t-on-click="() => this.assignTo(p.id)" t-att-disabled="state.busy">
+                                <span class="cbs_assign_name" t-esc="p.name"/>
+                                <span t-if="p.barcode" class="badge text-bg-warning">has barcode</span>
+                            </button>
+                        </t>
+                        <p t-if="!state.assignResults.length" class="cbs_muted">No products match.</p>
+                    </div>
+                    <div class="cbs_panel_actions">
+                        <button class="btn btn-lg btn-light" t-on-click="closePanel" t-att-disabled="state.busy">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= RECENT ================= -->
+            <div t-if="state.recent.length" class="cbs_recent cbs_block">
+                <div class="cbs_recent_head">Recent</div>
+                <t t-foreach="state.recent" t-as="r" t-key="r.id">
+                    <div class="cbs_recent_row">
+                        <span t-att-class="r.action === 'deliver' ? 'cbs_tag cbs_tag_out' : 'cbs_tag cbs_tag_in'">
+                            <t t-if="r.action === 'deliver'">OUT</t>
+                            <t t-else="">IN</t>
+                        </span>
+                        <span class="cbs_recent_qty" t-esc="r.qty"/>
+                        <span class="cbs_recent_name" t-esc="r.name"/>
+                        <span t-if="r.recipient" class="cbs_recent_to">→ <t t-esc="r.recipient"/></span>
+                        <span t-if="r.location" class="cbs_recent_to">@ <t t-esc="r.location"/></span>
+                        <span class="cbs_recent_ref" t-esc="r.reference"/>
+                    </div>
+                </t>
+            </div>
+
+        </div>
+    </t>
+
+</templates>

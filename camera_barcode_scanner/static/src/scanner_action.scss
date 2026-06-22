@@ -1,0 +1,155 @@
+.cbs_container {
+    // ---- Make the whole panel scrollable on phone + laptop (no zoom needed) ----
+    height: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+
+    padding: 16px;
+    padding-bottom: 80px; // breathing room so the last button clears the screen edge
+    max-width: 620px;
+    margin: 0 auto;
+
+    .cbs_header {
+        margin-bottom: 16px;
+        text-align: center;
+
+        .cbs_title { font-weight: 600; margin-bottom: 2px; }
+        .cbs_subtitle { color: #6c757d; margin: 0; font-size: 0.95rem; }
+    }
+
+    .cbs_block { margin-bottom: 16px; }
+
+    .cbs_reader_wrapper {
+        #cbs-reader {
+            width: 100%;
+            min-height: 220px;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+        }
+    }
+
+    .cbs_card {
+        border: 1px solid #e3e6ea;
+        border-radius: 14px;
+        padding: 16px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .cbs_product_head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .cbs_product_img {
+        width: 64px; height: 64px; object-fit: contain;
+        border-radius: 10px; background: #f4f5f7; flex: 0 0 auto;
+    }
+    .cbs_product_main { min-width: 0; }
+    .cbs_product_name { font-size: 1.2rem; font-weight: 600; line-height: 1.25; }
+    .cbs_product_meta { margin-top: 4px; color: #6c757d; font-size: 0.9rem; }
+    .cbs_barcode { font-family: monospace; }
+
+    .cbs_onhand {
+        display: flex; align-items: baseline; gap: 8px;
+        padding: 10px 0;
+        border-top: 1px solid #f0f1f3; border-bottom: 1px solid #f0f1f3;
+        margin-bottom: 12px;
+    }
+    .cbs_onhand_num { font-size: 2.2rem; font-weight: 700; line-height: 1; }
+    .cbs_onhand_lbl { color: #6c757d; }
+
+    .cbs_locations { margin-bottom: 14px; }
+    .cbs_loc_row {
+        display: flex; justify-content: space-between;
+        padding: 4px 0; font-size: 0.95rem;
+        border-bottom: 1px dashed #eef0f2;
+    }
+    .cbs_loc_name { color: #495057; }
+    .cbs_loc_qty { font-weight: 600; }
+
+    .cbs_actions {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        .btn { font-weight: 600; padding-top: 14px; padding-bottom: 14px; }
+    }
+
+    .cbs_panel {
+        margin-top: 4px;
+        .cbs_panel_title { font-weight: 600; margin-bottom: 12px; }
+        .cbs_label {
+            display: block; font-size: 0.85rem; color: #6c757d; margin: 10px 0 4px;
+        }
+    }
+    .cbs_stepper {
+        display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; align-items: stretch;
+        .btn { font-size: 1.4rem; font-weight: 700; line-height: 1; }
+        input { font-size: 1.3rem; font-weight: 600; }
+    }
+    .cbs_panel_actions {
+        display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 16px;
+        .btn { font-weight: 600; padding-top: 14px; padding-bottom: 14px; }
+    }
+
+    // ---- People autocomplete ----
+    .cbs_autocomplete { position: relative; }
+    .cbs_ac_list {
+        position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 20;
+        background: #fff;
+        border: 1px solid #d4d8dd;
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        max-height: 260px; overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .cbs_ac_item {
+        display: flex; flex-direction: column; align-items: flex-start;
+        width: 100%; text-align: left; gap: 2px;
+        padding: 10px 12px; background: #fff; border: 0;
+        border-bottom: 1px solid #f1f3f5; cursor: pointer;
+        &:last-child { border-bottom: 0; }
+        &:hover { background: #f6f7f9; }
+    }
+    .cbs_ac_name { font-weight: 600; }
+    .cbs_ac_email { font-size: 0.82rem; color: #1a7f37; }
+    .cbs_ac_noemail { font-size: 0.82rem; color: #adb5bd; font-style: italic; }
+    .cbs_hint {
+        display: block; margin-top: 6px; color: #1a7f37; font-size: 0.85rem;
+    }
+
+    // ---- Not found / assign ----
+    .cbs_notfound { font-size: 1.05rem; margin-bottom: 14px; }
+    .cbs_assign_results { margin-top: 10px; max-height: 320px; overflow-y: auto; }
+    .cbs_assign_row {
+        display: flex; align-items: center; justify-content: space-between;
+        width: 100%; text-align: left; gap: 10px;
+        padding: 12px; border: 1px solid #e9ecef; border-radius: 10px;
+        background: #fff; margin-bottom: 8px; cursor: pointer;
+        &:hover { background: #f6f7f9; border-color: #d4d8dd; }
+    }
+    .cbs_assign_name { font-weight: 500; }
+    .cbs_muted { color: #adb5bd; }
+
+    // ---- Recent ----
+    .cbs_recent {
+        border-top: 1px solid #eef0f2; padding-top: 12px;
+        .cbs_recent_head {
+            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;
+            color: #adb5bd; margin-bottom: 8px;
+        }
+    }
+    .cbs_recent_row {
+        display: flex; align-items: center; gap: 8px;
+        padding: 6px 0; font-size: 0.92rem; border-bottom: 1px solid #f4f5f7;
+    }
+    .cbs_tag {
+        font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 5px; flex: 0 0 auto;
+    }
+    .cbs_tag_out { background: #fde8e6; color: #b42318; }
+    .cbs_tag_in { background: #e6f4ea; color: #1a7f37; }
+    .cbs_recent_qty { font-weight: 700; }
+    .cbs_recent_name {
+        flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cbs_recent_to { color: #6c757d; }
+    .cbs_recent_ref { color: #adb5bd; font-size: 0.8rem; flex: 0 0 auto; }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The client-side action that renders the OWL scanner component -->
+    <record id="action_camera_barcode_scanner" model="ir.actions.client">
+        <field name="name">Camera Scanner</field>
+        <field name="tag">camera_barcode_scanner.main</field>
+    </record>
+
+    <!-- Top-level app entry (uses the icon in static/description/icon.png) -->
+    <menuitem id="menu_cbs_root"
+              name="Camera Scanner"
+              web_icon="camera_barcode_scanner,static/description/icon.png"
+              sequence="80"/>
+
+    <!-- The clickable item that opens the scanner -->
+    <menuitem id="menu_cbs_scan"
+              name="Scan"
+              parent="menu_cbs_root"
+              action="action_camera_barcode_scanner"
+              sequence="10"/>
+
+</odoo>
